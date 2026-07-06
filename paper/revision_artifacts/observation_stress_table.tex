@@ -1,0 +1,22 @@
+\begin{tabular}{llrrrrr}
+\toprule
+stress & method & rate & interf & qos & backlog & corr \\
+\midrule
+clean & greedy\_sinr & 65.797 & 0.090 & 0.005 & 78.226 & -- \\
+clean & interference\_local\_search & 65.876 & 0.079 & 0.004 & 78.206 & -- \\
+clean & mappo\_gat\_bc & 61.245 & 0.238 & 0.011 & 79.443 & -- \\
+clean & mappo\_gat\_bc\_shielded & 66.394 & 0.083 & 0.005 & 77.413 & 0.127 \\
+noise & greedy\_sinr & 65.876 & 0.088 & 0.004 & 78.213 & -- \\
+noise & interference\_local\_search & 65.969 & 0.080 & 0.005 & 78.194 & -- \\
+noise & mappo\_gat\_bc & 61.245 & 0.238 & 0.011 & 79.443 & -- \\
+noise & mappo\_gat\_bc\_shielded & 66.394 & 0.083 & 0.005 & 77.413 & 0.127 \\
+delay & greedy\_sinr & 65.931 & 0.086 & 0.005 & 78.178 & -- \\
+delay & interference\_local\_search & 65.911 & 0.084 & 0.005 & 78.200 & -- \\
+delay & mappo\_gat\_bc & 61.245 & 0.238 & 0.011 & 79.443 & -- \\
+delay & mappo\_gat\_bc\_shielded & 66.402 & 0.084 & 0.005 & 77.407 & 0.142 \\
+delay\_noise & greedy\_sinr & 65.731 & 0.087 & 0.005 & 78.272 & -- \\
+delay\_noise & interference\_local\_search & 65.970 & 0.080 & 0.004 & 78.173 & -- \\
+delay\_noise & mappo\_gat\_bc & 61.245 & 0.238 & 0.011 & 79.443 & -- \\
+delay\_noise & mappo\_gat\_bc\_shielded & 66.402 & 0.084 & 0.005 & 77.407 & 0.142 \\
+\bottomrule
+\end{tabular}

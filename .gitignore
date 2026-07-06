@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+outputs/
+tmp/
+paper/revision_artifacts_smoke/
+paper/revision_artifacts_smoke2/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz

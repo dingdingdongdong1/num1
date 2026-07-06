@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+method\_family & raw\_avg\_sum\_rate\_mbps & shielded\_avg\_sum\_rate\_mbps & delta\_avg\_sum\_rate\_mbps & raw\_avg\_interference\_violation\_rate & shielded\_avg\_interference\_violation\_rate & delta\_avg\_interference\_violation\_rate & shielded\_avg\_shield\_correction\_rate \\
+\midrule
+Random & 50.810 & 65.418 & 14.608 & 0.483 & 0.092 & -0.391 & 0.465 \\
+Independent DQN & 33.243 & 65.715 & 32.472 & 0.863 & 0.099 & -0.765 & 0.711 \\
+Independent PPO & 26.443 & 65.736 & 39.293 & 0.979 & 0.098 & -0.881 & 0.769 \\
+MAPPO-GAT & 25.919 & 65.771 & 39.852 & 0.987 & 0.098 & -0.889 & 0.775 \\
+MAPPO-GAT-BC & 60.740 & 66.105 & 5.365 & 0.240 & 0.083 & -0.157 & 0.123 \\
+\bottomrule
+\end{tabular}

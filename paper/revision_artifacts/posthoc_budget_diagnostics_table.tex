@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrr}
+\toprule
+diagnostic & sum\_rate\_mbps & interference\_violation & dependency & decision\_time\_ms \\
+\midrule
+Full shield & 66.105 & 0.083 & 0.123 & 5.988 \\
+Early-stop shield & 66.197 & 0.081 & 0.080 & 3.668 \\
+Last-init LS, P=2 & 66.165 & 0.083 & 0.133 & 3.156 \\
+Actor-init LS, P=2 & 66.170 & 0.083 & 0.133 & 5.721 \\
+MAPPO-GAT-BC raw & 60.740 & 0.240 & -- & -- \\
+Lagrangian raw & 60.804 & 0.239 & -- & -- \\
+Lagrangian+Shield & 66.100 & 0.083 & 0.123 & -- \\
+\bottomrule
+\end{tabular}
