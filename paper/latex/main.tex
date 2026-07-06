@@ -14,7 +14,7 @@
 
 \begin{document}
 
-\title{A Warm-Started Graph MARL Framework with Repair-Attribution Diagnostics for Multi-Cell Spectrum Planning}
+\title{Repair-Attribution Diagnostics for Warm-Started Graph MARL in Multi-Cell Spectrum Planning}
 
 \author{\uppercase{Changjing Sun}\IEEEauthorrefmark{1},
 \uppercase{Zhenhua Wang}\IEEEauthorrefmark{2},
@@ -29,7 +29,7 @@ and
 \affil{Academy of Military Science}
 \corresp{CORRESPONDING AUTHOR: Yixue Wei (e-mail: 879456378@qq.com).}
 \authornote{This work was supported in part by the Social Science Foundation under Grant No. 2025-SKJJ-C-064.}
-\markboth{Sun \textit{et al.}: A Warm-Started Graph MARL Framework with Repair-Attribution Diagnostics}{Sun \textit{et al.}}
+\markboth{Sun \textit{et al.}: Repair-Attribution Diagnostics for Warm-Started Graph MARL}{Sun \textit{et al.}}
 
 % Submission draft: suppress editorial history fields assigned by the journal.
 \makeatletter
@@ -51,7 +51,7 @@ and
 \makeatother
 
 \begin{abstract}
-Collaborative spectrum planning must coordinate traffic, channel reuse, and inter-cell interference, but shielded learned controllers can blur whether performance comes from the policy or from runtime repair. This paper studies an O-RAN-inspired multi-cell spectrum-planning problem as a graph-constrained MARL task focused on repair-attribution diagnostics. We define a causal dynamic-graph timing model that separates the actor's observed graph, the shield's candidate-action graph, and the post-action graph used for rewards. We then instantiate MAPPO-GAT-BC+Shield, combining graph attention, CTDE MAPPO, behavior-cloning warm start, and deterministic action repair, as a test vehicle for the diagnostic protocol. Unlike interference local search, which performs explicit per-slot search, the learned controller is evaluated as an amortized graph policy through raw-versus-shielded performance, correction rate, utility-level repair attribution, local-search agreement, and decision-time cost. In a 7-cell, 4-channel 10-seed run, MAPPO-GAT-BC+Shield obtains 66.105 Mbps sum rate, 0.083 interference violation, and 0.123 correction rate. Local search remains the strongest safety baseline, while teacher, shield-sensitivity, reward-weight, BC-regularization, repair-aware imitation, observation-stress, topology, load, runtime, and repair-budget diagnostics identify both low-repair behavior and clear failure boundaries. The evidence supports a repair-attribution diagnostic framework rather than a broad O-RAN or 6G generalization claim.
+Collaborative spectrum planning must coordinate traffic, channel reuse, and inter-cell interference, but shielded learned controllers can blur whether executed performance comes from the policy or from runtime repair. This paper studies simulated multi-cell spectrum planning as a graph-constrained MARL task focused on repair-attribution diagnostics. We define a causal dynamic-graph timing model that separates the actor's observed graph, the shield's candidate-action graph, and the post-action graph used for rewards. MAPPO-GAT-BC+Shield, combining graph attention, CTDE MAPPO, behavior-cloning warm start, and deterministic action repair, is used as a test vehicle for the diagnostic protocol. Unlike interference local search, which performs explicit per-slot search, the learned controller is evaluated as an amortized graph policy through raw-versus-shielded performance, correction rate, utility-level repair attribution, local-search agreement, and decision-time cost. In a 7-cell, 4-channel 10-seed run, MAPPO-GAT-BC+Shield obtains 66.105 Mbps sum rate, 0.083 interference violation, and 0.123 correction rate; interference local search has lower violation at 0.075. Teacher, shield-sensitivity, reward-weight, BC-regularization, repair-aware imitation, observation-stress, topology, load, runtime, and repair-budget diagnostics identify both low-repair behavior and clear failure boundaries. The evidence supports a repair-attribution diagnostic framework, not a broad O-RAN, 6G, or classical-optimization superiority claim.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -74,7 +74,7 @@ This paper makes the following bounded contributions:
 \begin{itemize}
     \item We formalize a repair-attribution diagnostic protocol for shielded learned spectrum planning, including raw-versus-shielded decomposition, correction rate, utility/severity deltas, per-repaired-action impact, local-search agreement, and decision-time cost.
     \item We formulate multi-cell spectrum planning with a causal dynamic interference graph and explicit interference, active-cell QoS, and switching-cost terms, separating observed, candidate-action, and post-action graphs to avoid time-causality ambiguity.
-    \item We instantiate a MAPPO-GAT-BC+Shield controller that combines graph attention, centralized-training distributed-execution MAPPO, behavior-cloning warm start, and deterministic action repair into an executable spectrum-planning loop used as a diagnostic test vehicle.
+    \item We use MAPPO-GAT-BC+Shield, which combines graph attention, centralized-training distributed-execution MAPPO, behavior-cloning warm start, and deterministic action repair, as an executable test vehicle for the diagnostic protocol.
     \item We provide full-run, teacher-ablation, shield-sensitivity, reward-weight sensitivity, BC-regularization sensitivity, repair-aware imitation, observation-stress, topology-scaling, load-sensitivity, runtime-scaling, and classical-baseline experiment scripts. The numerical evidence is interpreted as support for the diagnostic framework, not as proof of broad O-RAN deployment or 6G generalization.
 \end{itemize}
 
@@ -82,7 +82,7 @@ This paper makes the following bounded contributions:
 
 \subsection{Spectrum Sharing and O-RAN Control}
 
-Dynamic spectrum access studies how radios select channels under uncertain occupancy and interference. Deep reinforcement learning has been used for multichannel access and distributed spectrum access \cite{wang2018dynamic,naparstek2019deep}, while MARL has been applied to vehicular and multi-link spectrum sharing \cite{ye2019v2v,liang2019spectrum}. O-RAN adds a systems motivation by separating measurement collection, near-real-time control, and application logic through RIC and xApps \cite{bonati2020intelligence,polese2023understanding,polese2023coloran,doro2022orchestran,oranwg3ric}. Recent O-RAN spectrum-sharing studies such as ChARM and AdapShare show the relevance of data-driven control in open RAN settings \cite{charm2022,adapshare2025}. Our work differs by focusing on graph-constrained multi-cell channel planning and by explicitly measuring how much shielded behavior comes from the learned policy versus action repair.
+Dynamic spectrum access studies how radios select channels under uncertain occupancy and interference. Deep reinforcement learning has been used for multichannel access and distributed spectrum access \cite{wang2018dynamic,naparstek2019deep}, while MARL has been applied to vehicular and multi-link spectrum sharing \cite{ye2019v2v,liang2019spectrum}. O-RAN provides a systems context by separating measurement collection, near-real-time control, and application logic through RIC and xApps \cite{bonati2020intelligence,polese2023understanding,polese2023coloran,doro2022orchestran,oranwg3ric}. Recent O-RAN spectrum-sharing studies such as ChARM and AdapShare show the relevance of data-driven radio control in open RAN settings \cite{charm2022,adapshare2025}. Our work uses this context only as motivation: the technical focus is graph-constrained multi-cell channel planning and explicit measurement of how much shielded behavior comes from the learned policy versus action repair.
 
 \subsection{Graph Learning for Wireless Resource Allocation}
 
@@ -148,7 +148,7 @@ The reward coefficients are not used to claim a universal operating optimum. The
 
 \subsection{O-RAN-Inspired Control Mapping}
 
-The proposed controller is mapped to a near-real-time RIC xApp only at the abstraction level used in the simulator. The abstract input consists of KPM-like cell load, active-cell QoS state, SINR/interference summaries, channel occupancy, previous channel assignment, and topology-derived neighbor relations. In the simulated closed loop, these measurements form $G_{\mathrm{obs}}$, the actor and shield produce a channel recommendation, and the environment executes the recommendation before logging reward and repair-attribution quantities. The output is a per-cell channel recommendation rather than a validated protocol message; scheduling and power control remain outside scope. The controller period is the simulator slot, but this paper does not claim E2SM-KPM/E2SM-RC compliance or validate fronthaul, E2, RIC, scheduler latency, measurement delay, or measurement noise.
+For context, the simulated controller can be mapped to a near-real-time RIC xApp only at the abstraction level used in the simulator. The abstract input consists of KPM-like cell load, active-cell QoS state, SINR/interference summaries, channel occupancy, previous channel assignment, and topology-derived neighbor relations. In the simulated closed loop, these measurements form $G_{\mathrm{obs}}$, the actor and shield produce a channel recommendation, and the environment executes the recommendation before logging reward and repair-attribution quantities. The output is a per-cell channel recommendation rather than a validated protocol message; scheduling and power control remain outside scope. The controller period is the simulator slot, but this paper does not claim E2SM-KPM/E2SM-RC compliance or validate fronthaul, E2, RIC, scheduler latency, measurement delay, or measurement noise.
 
 \begin{table}[t]
 \centering
@@ -293,7 +293,7 @@ Metrics include sum rate, Jain fairness, interference-violation rate, QoS-violat
 
 \subsection{Main Full-Run Comparison}
 
-Table~\ref{tab:main_results} reports seed-level means and 95\% confidence intervals from the 10-seed full run. Interference local search obtains the highest sum rate and the lowest interference violation, so it remains the strongest classical safety-oriented baseline. MAPPO-GAT-BC+Shield ranks second in sum rate and improves over Greedy SINR by 0.311 Mbps ($p=0.0098$, standardized paired delta 1.08) and Random+Shield by 0.687 Mbps ($p=0.0020$, standardized paired delta 2.96). Its interference violation is lower than Greedy SINR's by 0.003 but higher than local search by 0.008, so the correct conclusion is competitive throughput with reduced shield dependency rather than dominance over all classical methods.
+Table~\ref{tab:main_results} reports seed-level means and 95\% confidence intervals from the 10-seed full run. Interference local search obtains the highest sum rate and the lowest interference violation, so it remains the strongest classical safety-oriented baseline. MAPPO-GAT-BC+Shield ranks second in mean sum rate, with 0.311 Mbps higher rate than Greedy SINR ($p=0.0098$, standardized paired delta 1.08) and 0.687 Mbps higher rate than Random+Shield ($p=0.0020$, standardized paired delta 2.96). Its interference violation is lower than Greedy SINR's by 0.003 but higher than local search by 0.008, so the correct conclusion is competitive throughput with reduced shield dependency rather than dominance over all classical methods.
 
 \begin{table*}[t]
 \centering
@@ -323,7 +323,7 @@ MAPPO-GAT & 25.919 [25.730, 26.108] & 0.987 [0.984, 0.989] & -- \\
 \end{tabular}
 \end{table*}
 
-The more favorable result for the proposed framework is shield dependency. MAPPO-GAT-BC+Shield uses a correction rate of 0.123, compared with 0.465 for Random+Shield, 0.711 for DQN+Shield, 0.769 for PPO+Shield, and 0.775 for MAPPO-GAT+Shield. Thus BC warm start moves the raw graph policy closer to the executable action selected by the shield. Paired tests also show a sum-rate improvement over MAPPO-GAT+Shield ($+0.334$ Mbps, $p=0.0039$, standardized paired delta 1.31). Against interference local search, the sum-rate difference is small and not significant ($-0.147$ Mbps, $p=0.1934$), while the interference-violation gap remains significant ($+0.008$, $p=0.0039$). These small absolute differences are interpreted as attribution evidence, not as a broad performance ranking across all spectrum-planning regimes.
+The clearer learned-policy signal is shield dependency. MAPPO-GAT-BC+Shield uses a correction rate of 0.123, compared with 0.465 for Random+Shield, 0.711 for DQN+Shield, 0.769 for PPO+Shield, and 0.775 for MAPPO-GAT+Shield. Thus BC warm start moves the raw graph policy closer to the executable action selected by the shield. Paired tests also show higher sum rate than MAPPO-GAT+Shield ($+0.334$ Mbps, $p=0.0039$, standardized paired delta 1.31). Against interference local search, the sum-rate difference is small and not significant ($-0.147$ Mbps, $p=0.1934$), while the interference-violation gap remains significant ($+0.008$, $p=0.0039$). These small absolute differences are interpreted as attribution evidence, not as a broad performance ranking across all spectrum-planning regimes.
 
 \begin{figure}[t]
 \centering
@@ -347,7 +347,7 @@ The utility-level repair-attribution diagnostic gives a more direct view of what
 
 \subsection{Classical Baseline Check}
 
-To address the lack of classical baselines, the full run includes DSATUR graph coloring and interference-minimization local search. DSATUR improves over random selection but is weaker than Greedy SINR in this setup. Local search is stronger: it obtains 66.252 Mbps and 0.075 interference violation, outperforming MAPPO-GAT-BC+Shield on interference violation while remaining statistically similar in sum rate. This result is useful for positioning the paper: local search is a strong per-slot optimizer, whereas the learned graph policy is an amortized candidate controller that is competitive in throughput and less dependent on runtime repair. The evidence therefore motivates diagnostic use of MARL policies under shielding rather than a claim that MARL replaces local search. In deployments that prioritize strict violation control and can afford per-slot search, local search would remain the preferred controller in this simulator. The learned controller is useful here because it exposes whether a shielded MARL pipeline is generating near-executable actions before repair, how much repair is still needed, and whether the repaired behavior is simply converging to a classical optimizer's action pattern.
+To address the lack of classical baselines, the full run includes DSATUR graph coloring and interference-minimization local search. DSATUR is better than random selection but weaker than Greedy SINR in this setup. Local search is the stronger safety-oriented reference: it obtains 66.252 Mbps and 0.075 interference violation, with lower violation than MAPPO-GAT-BC+Shield and statistically similar sum rate. This result fixes the paper's scope. Local search is a strong per-slot optimizer, whereas the learned graph policy is an amortized candidate controller that is competitive in throughput and less dependent on runtime repair. The evidence therefore motivates diagnostic use of MARL policies under shielding rather than a claim that MARL replaces local search. In deployments that prioritize strict violation control and can afford per-slot search, local search would remain the preferred controller in this simulator. The learned controller is useful here because it exposes whether a shielded MARL pipeline is generating near-executable actions before repair, how much repair is still needed, and whether the repaired behavior is simply converging to a classical optimizer's action pattern.
 
 \subsection{Decision-Time Diagnostic}
 
@@ -507,7 +507,7 @@ The algorithmic evidence points to a constrained interpretation. First, behavior
 
 \subsection{Topology Transfer}
 
-The full topology protocol trains MAPPO-GAT-BC in a 7-cell environment and evaluates the same policy on $N=\{5,7,9,11,13,15\}$ cells. This is a train-on-7 stress test, not per-topology retraining. MAPPO-GAT-BC+Shield obtains the lowest interference violation among the compared methods at 5, 7, 9, and 11 cells, with violation rates of 0.007, 0.076, 0.181, and 0.428, respectively. It also keeps higher sum rate than Greedy SINR at 5, 9, and 11 cells. However, the result degrades for larger unseen topologies: at 13 and 15 cells, Greedy SINR has higher sum rate, while local search slightly improves violation over the learned policy. Shield correction also rises from 0.122 at 5 cells and 0.112 at 7 cells to 0.174--0.226 for 9--15 cells. The topology evidence therefore supports executable cross-scale stress behavior and identifies a failure boundary, but it does not support a strong topology-generalization claim.
+The full topology protocol trains MAPPO-GAT-BC in a 7-cell environment and evaluates the same policy on $N=\{5,7,9,11,13,15\}$ cells. This is a train-on-7 stress test, not per-topology retraining. MAPPO-GAT-BC+Shield has the lowest interference violation among the compared methods at 5, 7, 9, and 11 cells, with violation rates of 0.007, 0.076, 0.181, and 0.428, respectively. It also has higher sum rate than Greedy SINR at 5, 9, and 11 cells. However, the result degrades for larger unseen topologies: at 13 and 15 cells, Greedy SINR has higher sum rate, while local search slightly improves violation over the learned policy. Shield correction also rises from 0.122 at 5 cells and 0.112 at 7 cells to 0.174--0.226 for 9--15 cells. The topology evidence therefore supports executable cross-scale stress behavior and identifies a failure boundary, but it does not support a strong topology-generalization claim.
 
 \begin{table}[t]
 \centering
@@ -516,7 +516,7 @@ The full topology protocol trains MAPPO-GAT-BC in a 7-cell environment and evalu
 \scriptsize
 \begin{tabular}{lcccccc}
 \toprule
-Cells & \multicolumn{2}{c}{Proposed} & \multicolumn{2}{c}{Greedy SINR} & \multicolumn{2}{c}{Local search} \\
+Cells & \multicolumn{2}{c}{MAPPO-BC+Shield} & \multicolumn{2}{c}{Greedy SINR} & \multicolumn{2}{c}{Local search} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
  & Rate & Interf. & Rate & Interf. & Rate & Interf. \\
 \midrule
@@ -532,7 +532,7 @@ Cells & \multicolumn{2}{c}{Proposed} & \multicolumn{2}{c}{Greedy SINR} & \multic
 
 \subsection{Load Sensitivity}
 
-For traffic-load sensitivity, the tested arrival rates are $\{3,6,9,12\}$ packets/slot/user, while training remains at $\lambda=6$. MAPPO-GAT-BC+Shield has the highest sum rate at $\lambda=3$ and $\lambda=9$, with 67.662 Mbps and 67.257 Mbps, respectively. At $\lambda=6$ and $\lambda=12$, interference local search is slightly higher in sum rate and lower in interference violation. From the communication-control perspective, the proposed method has the lowest queue backlog among the compared Proposed/Greedy/Local-search/Random+Shield controllers at all four loads, increasing from 24.949 Mbits at $\lambda=3$ to 182.025 Mbits at $\lambda=12$. Its QoS-violation rate stays within 0.0043--0.0051, comparable to local search, while its correction rate remains 0.113--0.136, compared with 0.464--0.472 for Random+Shield. Thus, load sensitivity supports a low-shield-dependency and backlog-aware robustness claim, but not uniform dominance over local search.
+For traffic-load sensitivity, the tested arrival rates are $\{3,6,9,12\}$ packets/slot/user, while training remains at $\lambda=6$. MAPPO-GAT-BC+Shield has the highest sum rate at $\lambda=3$ and $\lambda=9$, with 67.662 Mbps and 67.257 Mbps, respectively. At $\lambda=6$ and $\lambda=12$, interference local search is slightly higher in sum rate and lower in interference violation. From the communication-control perspective, MAPPO-GAT-BC+Shield has the lowest queue backlog among the compared MAPPO-GAT-BC+Shield/Greedy/Local-search/Random+Shield controllers at all four loads, increasing from 24.949 Mbits at $\lambda=3$ to 182.025 Mbits at $\lambda=12$. Its QoS-violation rate stays within 0.0043--0.0051, comparable to local search, while its correction rate remains 0.113--0.136, compared with 0.464--0.472 for Random+Shield. Thus, load sensitivity supports a low-shield-dependency and backlog-aware stress result, but not uniform dominance over local search.
 
 \begin{table*}[t]
 \centering
@@ -541,7 +541,7 @@ For traffic-load sensitivity, the tested arrival rates are $\{3,6,9,12\}$ packet
 \scriptsize
 \begin{tabular}{lcccccc}
 \toprule
-$\lambda$ & \multicolumn{2}{c}{Proposed} & \multicolumn{2}{c}{Greedy SINR} & \multicolumn{2}{c}{Local search} \\
+$\lambda$ & \multicolumn{2}{c}{MAPPO-BC+Shield} & \multicolumn{2}{c}{Greedy SINR} & \multicolumn{2}{c}{Local search} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
  & Rate & Interf. & Rate & Interf. & Rate & Interf. \\
 \midrule
@@ -592,7 +592,7 @@ The simulation source code, configuration files, synthetic seed-level outputs, p
 
 This paper presented a repair-attribution diagnostic framework for graph-constrained MARL in multi-cell spectrum planning. The causal dynamic-graph model separates the actor's observed graph, the shield's candidate-action graph, and the post-action graph used for reward and logging. The MAPPO-GAT-BC+Shield controller combines graph attention, CTDE PPO, behavior-cloning warm start, and deterministic action repair, but it is evaluated as an amortized graph policy and diagnostic test vehicle rather than as a replacement for classical local search.
 
-The 10-seed evidence is mixed but informative. MAPPO-GAT-BC+Shield improves sum rate over Greedy SINR, Random+Shield, and MAPPO-GAT+Shield while using far fewer shield corrections than other shielded RL controllers. Repair-attribution diagnostics show that the remaining repairs are small in count but utility-relevant, load experiments show low correction dependence with competitive backlog behavior, and the added reward-weight, BC-regularization, repair-aware imitation, and observation-stress diagnostics identify where the current training setup is insensitive, teacher-anchored, or resistant to simple post-hoc distillation rather than universally robust. At the same time, interference local search remains stronger on violation control, the default shield dominates end-to-end decision time, and topology transfer weakens beyond the training scale. The main conclusion is therefore not broad algorithmic superiority, but a reproducible framework for diagnosing how much executed shielded-MARL performance comes from the learned graph policy, runtime repair, and classical per-slot search. Future work should focus on on-policy repair-aware learning, correction-cost training, lighter repair mechanisms, stronger constraint-aware training, per-topology adaptation, and real RIC/xApp integration studies.
+The 10-seed evidence is mixed but informative. MAPPO-GAT-BC+Shield has higher measured sum rate than Greedy SINR, Random+Shield, and MAPPO-GAT+Shield while using far fewer shield corrections than other shielded RL controllers. Repair-attribution diagnostics show that the remaining repairs are small in count but utility-relevant, load experiments show low correction dependence with competitive backlog behavior, and the added reward-weight, BC-regularization, repair-aware imitation, and observation-stress diagnostics identify where the current training setup is insensitive, teacher-anchored, or resistant to simple post-hoc distillation rather than universally robust. At the same time, interference local search remains stronger on violation control, the default shield dominates end-to-end decision time, and topology transfer weakens beyond the training scale. The main conclusion is therefore not broad algorithmic superiority, but a reproducible framework for diagnosing how much executed shielded-MARL performance comes from the learned graph policy, runtime repair, and classical per-slot search. Future work should focus on on-policy repair-aware learning, correction-cost training, lighter repair mechanisms, stronger constraint-aware training, per-topology adaptation, and real RIC/xApp integration studies.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../references}
