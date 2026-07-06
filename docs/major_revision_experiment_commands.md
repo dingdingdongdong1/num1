@@ -1,6 +1,6 @@
 # Major Revision Experiment Commands
 
-The full RL v2 comparison has been completed in `outputs/major_revision_v2`. The teacher ablation has been completed in `outputs/teacher_ablation_v1`, the teacher sanity diagnostic has been completed in `outputs/teacher_diagnostics_v1`, the shield-sensitivity grid has been completed in `outputs/shield_sensitivity_v1`, the train-on-7 topology transfer protocol has been completed in `outputs/generalization_cells_full_v1`, and the full load protocol has been completed in `outputs/load_sensitivity_full_v1`. Teacher ablation shows no material benefit from replacing the Greedy SINR BC teacher with local-search or mixed teachers, and the sanity diagnostic shows only mild teacher-action disagreement and nearly identical BC-only shielded performance across teacher choices. Shield sensitivity improves the best violation setting from 0.0832 to 0.0819, but no tested setting reaches 0.080 or matches local search. Topology transfer is useful through mid-scale graphs but becomes fragile at larger unseen scales. Load sensitivity supports low correction dependence and favorable backlog, but not uniform dominance over local search. Future long experiments should still be started manually by the user.
+The full RL v2 comparison has been completed in `outputs/major_revision_v2`. The teacher ablation has been completed in `outputs/teacher_ablation_v1`, the teacher sanity diagnostic has been completed in `outputs/teacher_diagnostics_v1`, the shield-sensitivity grid has been completed in `outputs/shield_sensitivity_v1`, the shield/local-search alignment diagnostic has been completed in `outputs/shield_local_search_alignment_v1`, the train-on-7 topology transfer protocol has been completed in `outputs/generalization_cells_full_v1`, and the full load protocol has been completed in `outputs/load_sensitivity_full_v1`. Teacher ablation shows no material benefit from replacing the Greedy SINR BC teacher with local-search or mixed teachers, and the sanity diagnostic shows only mild teacher-action disagreement and nearly identical BC-only shielded performance across teacher choices. Shield sensitivity improves the best violation setting from 0.0832 to 0.0819, but no tested setting reaches 0.080 or matches local search. The alignment diagnostic shows that actor initialization barely changes local search relative to previous-assignment initialization, and objective-aligned local search remains a strong per-slot reference. Topology transfer is useful through mid-scale graphs but becomes fragile at larger unseen scales. Load sensitivity supports low correction dependence and favorable backlog, but not uniform dominance over local search. Future long experiments should still be started manually by the user.
 
 The main comparison uses 10 seeds, 100 training episodes, 20 BC pretraining episodes, and 20 evaluation episodes per seed. The comparison script flushes `evaluation_metrics.csv`, `training_metrics.csv`, and `summary.csv` after each completed baseline method or RL seed, so interrupted future runs preserve completed results.
 
@@ -43,6 +43,7 @@ python -m src.experiments.revision_analysis `
   --teacher-dir outputs/teacher_ablation_v1 `
   --shield-sensitivity-dir outputs/shield_sensitivity_v1 `
   --teacher-diagnostics-dir outputs/teacher_diagnostics_v1 `
+  --shield-local-search-alignment-dir outputs/shield_local_search_alignment_v1 `
   --output-dir paper/revision_artifacts
 ```
 
@@ -97,6 +98,23 @@ python -m src.experiments.shield_sensitivity_experiment `
   --device cuda `
   --output-dir outputs/shield_sensitivity_v1
 ```
+
+## Completed shield/local-search alignment diagnostic
+
+The completed shield/local-search initialization and objective-alignment diagnostic can be reproduced with:
+
+```powershell
+python -m src.experiments.shield_local_search_alignment_experiment `
+  --seeds 42 43 44 45 46 47 48 49 50 51 `
+  --train-episodes 100 `
+  --eval-episodes 20 `
+  --episode-length 80 `
+  --bc-pretrain-episodes 20 `
+  --bc-regularization-coef 1.0 `
+  --output-dir outputs/shield_local_search_alignment_v1
+```
+
+It writes `alignment_table.csv`, `alignment_table.tex`, `evaluation_metrics.csv`, `summary.csv`, and `training_metrics.csv`. After it completes, rerun the revision-artifact command above.
 
 ## Completed topology full protocol
 

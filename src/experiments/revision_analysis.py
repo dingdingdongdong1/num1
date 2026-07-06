@@ -164,6 +164,11 @@ def parse_args() -> argparse.Namespace:
         default=Path("outputs/policy_initialized_local_search_v1"),
     )
     parser.add_argument(
+        "--shield-local-search-alignment-dir",
+        type=Path,
+        default=Path("outputs/shield_local_search_alignment_v1"),
+    )
+    parser.add_argument(
         "--constraint-aware-dir",
         type=Path,
         default=Path("outputs/constraint_aware_v1"),
@@ -652,6 +657,23 @@ def copy_optional_experiment_summary(
                 output_dir / f"{prefix}_{filename}",
                 index=False,
             )
+
+
+def analyze_shield_local_search_alignment(
+    experiment_dir: Path,
+    output_dir: Path,
+) -> None:
+    copy_generated_artifacts(
+        experiment_dir,
+        output_dir,
+        {
+            "summary.csv": "shield_local_search_alignment_summary.csv",
+            "evaluation_metrics.csv": "shield_local_search_alignment_metrics.csv",
+            "training_metrics.csv": "shield_local_search_alignment_training_metrics.csv",
+            "alignment_table.csv": "shield_local_search_alignment_table.csv",
+            "alignment_table.tex": "shield_local_search_alignment_table.tex",
+        },
+    )
 
 
 def summarize_group_with_ci(
@@ -1389,7 +1411,8 @@ def write_artifact_readme(output_dir: Path) -> None:
         "python -m src.experiments.bc_regularization_sensitivity_experiment --output-dir outputs/bc_regularization_sensitivity_v1",
         "python -m src.experiments.repair_aware_imitation_experiment --output-dir outputs/repair_aware_imitation_v1",
         "python -m src.experiments.observation_stress_experiment --output-dir outputs/observation_stress_v1",
-        "python -m src.experiments.revision_analysis --reward-weight-dir outputs/reward_weight_sensitivity_v1 --bc-regularization-dir outputs/bc_regularization_sensitivity_v1 --repair-aware-imitation-dir outputs/repair_aware_imitation_v1 --observation-stress-dir outputs/observation_stress_v1 --output-dir paper/revision_artifacts",
+        "python -m src.experiments.shield_local_search_alignment_experiment --output-dir outputs/shield_local_search_alignment_v1",
+        "python -m src.experiments.revision_analysis --reward-weight-dir outputs/reward_weight_sensitivity_v1 --bc-regularization-dir outputs/bc_regularization_sensitivity_v1 --repair-aware-imitation-dir outputs/repair_aware_imitation_v1 --observation-stress-dir outputs/observation_stress_v1 --shield-local-search-alignment-dir outputs/shield_local_search_alignment_v1 --output-dir paper/revision_artifacts",
         "```",
         "",
         "The full 10-seed RL experiments retrain MAPPO-GAT-BC controllers and can take substantially longer than the table-generation pass.",
@@ -1406,6 +1429,8 @@ def write_artifact_readme(output_dir: Path) -> None:
         "- `repair_aware_imitation_repair_metrics.csv`: repair-label collection and fine-tuning diagnostics.",
         "- `observation_stress_table.csv` and `.tex`: compact manuscript table for noisy/delayed observation stress.",
         "- `observation_stress_metrics.csv`: seed-level and episode-level observation-stress output.",
+        "- `shield_local_search_alignment_table.csv` and `.tex`: compact manuscript table for shield/local-search initialization and objective-alignment diagnostics.",
+        "- `shield_local_search_alignment_metrics.csv`: seed-level and episode-level output for the alignment diagnostic.",
         "- `artifact_manifest.md`: map from manuscript table/figure claims to canonical artifacts and commands.",
     ]
     (output_dir / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1474,6 +1499,12 @@ def write_artifact_manifest(output_dir: Path) -> None:
             "yes",
         ),
         (
+            "Table VIII: shield/local-search alignment diagnostic",
+            "paper/revision_artifacts/shield_local_search_alignment_table.csv",
+            "python -m src.experiments.shield_local_search_alignment_experiment --output-dir outputs/shield_local_search_alignment_v1",
+            "yes",
+        ),
+        (
             "Fig. 3: teacher ablation",
             "paper/revision_artifacts/teacher_summary_with_ci.csv",
             "python -m src.experiments.teacher_ablation_experiment --output-dir outputs/teacher_ablation_v1",
@@ -1486,7 +1517,7 @@ def write_artifact_manifest(output_dir: Path) -> None:
             "yes",
         ),
         (
-            "Table VIII: reward-weight sensitivity",
+            "Table IX: reward-weight sensitivity",
             "paper/revision_artifacts/reward_weight_sensitivity_table.csv",
             "python -m src.experiments.reward_weight_sensitivity_experiment --output-dir outputs/reward_weight_sensitivity_v1",
             "yes",
@@ -1498,7 +1529,7 @@ def write_artifact_manifest(output_dir: Path) -> None:
             "no; supplemental statistics",
         ),
         (
-            "Table IX: BC-regularization sensitivity",
+            "Table X: BC-regularization sensitivity",
             "paper/revision_artifacts/bc_regularization_sensitivity_table.csv",
             "python -m src.experiments.bc_regularization_sensitivity_experiment --output-dir outputs/bc_regularization_sensitivity_v1",
             "yes",
@@ -1510,7 +1541,7 @@ def write_artifact_manifest(output_dir: Path) -> None:
             "no; supplemental statistics",
         ),
         (
-            "Table X: repair-aware imitation pilot",
+            "Table XI: repair-aware imitation pilot",
             "paper/revision_artifacts/repair_aware_imitation_table.csv",
             "python -m src.experiments.repair_aware_imitation_experiment --output-dir outputs/repair_aware_imitation_v1",
             "yes",
@@ -1522,7 +1553,7 @@ def write_artifact_manifest(output_dir: Path) -> None:
             "no; supplemental statistics",
         ),
         (
-            "Table XI: topology comparator",
+            "Table XII: topology comparator",
             "paper/revision_artifacts/topology_comparator_table.csv",
             "python -m src.experiments.generalization_experiment --output-dir outputs/generalization_cells_full_v1",
             "yes",
@@ -1540,7 +1571,7 @@ def write_artifact_manifest(output_dir: Path) -> None:
             "no; topology table is retained in PDF",
         ),
         (
-            "Table XII: load comparator",
+            "Table XIII: load comparator",
             "paper/revision_artifacts/load_comparator_table.csv",
             "python -m src.experiments.load_sensitivity_experiment --output-dir outputs/load_sensitivity_full_v1",
             "yes",
@@ -1582,7 +1613,7 @@ def write_artifact_manifest(output_dir: Path) -> None:
             "yes; summarized in text, full table is supplemental",
         ),
         (
-            "Table XIII: observation stress diagnostic",
+            "Table XIV: observation stress diagnostic",
             "paper/revision_artifacts/observation_stress_table.csv",
             "python -m src.experiments.observation_stress_experiment --output-dir outputs/observation_stress_v1",
             "yes",
@@ -1741,6 +1772,10 @@ def main() -> None:
         args.repair_aware_imitation_dir, args.output_dir
     )
     analyze_observation_stress(args.observation_stress_dir, args.output_dir)
+    analyze_shield_local_search_alignment(
+        args.shield_local_search_alignment_dir,
+        args.output_dir,
+    )
     copy_optional_experiment_summary(
         args.policy_init_local_search_dir,
         args.output_dir,

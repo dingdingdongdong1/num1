@@ -32,6 +32,7 @@ https://www.comsoc.org/publications/journals/ieee-ojcoms/policies-guidelines
 - [x] Include BC-regularization sensitivity CSV/TEX/figure artifacts.
 - [x] Include repair-aware imitation CSV/TEX/figure artifacts and repair-label diagnostics.
 - [x] Include observation-stress CSV/TEX/figure artifacts.
+- [x] Include shield/local-search alignment CSV/TEX artifacts.
 - [x] State that only synthetic simulation data are used.
 - [x] Prepare `paper/cover_letter_draft.md`.
 - [x] Prepare `paper/reviewer_quickstart.md`.

@@ -376,11 +376,32 @@ Cells & Actor & Shield & Actor+Shield & Local search \\
 
 \subsection{Post-Hoc Budget Diagnostics}
 
-We further test three targeted diagnostics motivated by the runtime and local-search concerns. These diagnostics are post-hoc stress checks; they are not used to select the main protocol reported in Table~\ref{tab:main_results}. First, initializing local search with the learned actor does not improve the search controller in the current implementation. With two local-search passes, actor initialization obtains 66.170 Mbps and 0.0826 interference violation, nearly identical to previous-action initialization at 66.165 Mbps and 0.0827 violation, but with higher measured decision time. Greedy initialization gives higher throughput, 66.382 Mbps, but also higher violation, 0.0839. Thus the actor is not yet a useful replacement for classical local-search initialization.
+We further test targeted diagnostics motivated by the runtime and local-search concerns. These diagnostics are post-hoc stress checks; they are not used to select the main protocol reported in Table~\ref{tab:main_results}. Because the default shield and the local-search baseline differ in both initialization and switching penalty, we add an explicit shield/local-search alignment diagnostic in Table~\ref{tab:alignment_diagnostic}. The actor-initialized shield and previous-assignment-initialized shield are nearly identical: 66.105 versus 66.100 Mbps, 0.0832 versus 0.0833 interference violation, and the same 0.123 dependence rate. Initializing standard local search from the actor also changes little relative to previous-assignment initialization, 66.170 versus 66.165 Mbps and 0.0826 versus 0.0827 violation, while increasing measured decision time. Adding the shield's switching penalty to local search raises rate to about 66.226--66.229 Mbps but leaves interference violation near 0.0828--0.0829. Thus the learned candidate is not the main source of the search controller's behavior in this simulator, and objective alignment does not remove the need to report local search as a strong per-slot reference.
 
-Second, a simple Lagrangian MAPPO-GAT-BC variant does not close the raw-policy safety gap. It changes the raw MAPPO-GAT-BC result only from 60.740 Mbps and 0.2403 violation to 60.804 Mbps and 0.2389 violation; after the default shield, the result remains essentially unchanged at 66.100 Mbps and 0.0833 violation. This negative result suggests that the remaining gap is not solved by a lightweight episode-level multiplier alone.
+\begin{table}[t]
+\centering
+\caption{Shield/local-search alignment diagnostic.}
+\label{tab:alignment_diagnostic}
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & Rate & Interf. & Dep. & Agree & Time \\
+\midrule
+Actor+Shield & 66.105 & 0.0832 & 0.123 & 0.969 & 6.117 \\
+Last+Shield & 66.100 & 0.0833 & 0.123 & 0.970 & 3.343 \\
+Greedy+Shield & 66.266 & 0.0867 & 0.041 & 0.967 & 4.175 \\
+Last-init LS & 66.165 & 0.0827 & 0.133 & 1.000 & 3.245 \\
+Actor-init LS & 66.170 & 0.0826 & 0.133 & 1.000 & 6.088 \\
+Last-init aligned LS & 66.226 & 0.0828 & 0.130 & 0.996 & 3.238 \\
+Actor-init aligned LS & 66.229 & 0.0829 & 0.130 & 0.996 & 5.954 \\
+\bottomrule
+\end{tabular}
+\parbox{\linewidth}{\footnotesize Rate is Mbps; Time is measured ms per slot. Dep. is shield correction for shield rows and local-search change rate for local-search rows. Agree is per-cell agreement with the standard last-initialized local-search reference.}
+\end{table}
 
-Third, shield control logic matters. Table~\ref{tab:posthoc_budget} summarizes the post-hoc budget diagnostics. An early-stop shield, which skips further repair when no estimated violation remains, improves the default full-shield tradeoff in the 7-cell setting. It raises sum rate from 66.105 to 66.197 Mbps ($p=0.0098$), lowers interference violation from 0.0832 to 0.0814 ($p=0.0078$), lowers correction rate from 0.123 to 0.080 ($p=0.0020$), and reduces measured decision time from 5.988 to 3.668 ms ($p=0.0020$). The time column in Table~\ref{tab:posthoc_budget} is used only for same-run relative comparison among post-hoc variants; Table~\ref{tab:runtime_scaling} remains the separate CPU topology-scaling diagnostic. A subsequent load-level validation over $\lambda\in\{3,6,9,12\}$ confirms that early stopping reduces average correction from 0.123 to 0.084, but it also lowers average sum rate by 0.202 Mbps and gives mixed interference effects. We therefore keep full shielding as the pre-specified main protocol and treat early stopping as a low-repair refinement target rather than as a replacement result.
+The next diagnostic tests whether a simple Lagrangian MAPPO-GAT-BC variant closes the raw-policy safety gap. It changes the raw MAPPO-GAT-BC result only from 60.740 Mbps and 0.2403 violation to 60.804 Mbps and 0.2389 violation; after the default shield, the result remains essentially unchanged at 66.100 Mbps and 0.0833 violation. This negative result suggests that the remaining gap is not solved by a lightweight episode-level multiplier alone.
+
+Shield control logic also matters. Table~\ref{tab:posthoc_budget} summarizes the remaining post-hoc budget diagnostics. An early-stop shield, which skips further repair when no estimated violation remains, improves the default full-shield tradeoff in the 7-cell setting. It raises sum rate from 66.105 to 66.197 Mbps ($p=0.0098$), lowers interference violation from 0.0832 to 0.0814 ($p=0.0078$), lowers correction rate from 0.123 to 0.080 ($p=0.0020$), and reduces measured decision time from 5.988 to 3.668 ms ($p=0.0020$). The time column in Table~\ref{tab:posthoc_budget} is used only for same-run relative comparison among post-hoc variants; Table~\ref{tab:runtime_scaling} remains the separate CPU topology-scaling diagnostic. A subsequent load-level validation over $\lambda\in\{3,6,9,12\}$ confirms that early stopping reduces average correction from 0.123 to 0.084, but it also lowers average sum rate by 0.202 Mbps and gives mixed interference effects. We therefore keep full shielding as the pre-specified main protocol and treat early stopping as a low-repair refinement target rather than as a replacement result.
 
 \begin{table}[t]
 \centering
